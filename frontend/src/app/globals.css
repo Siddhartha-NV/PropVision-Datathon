@@ -1,0 +1,38 @@
+@import url('https://fonts.googleapis.com/css2?family=Syne:wght@400;500;600;700;800&family=DM+Sans:wght@300;400;500;600&family=JetBrains+Mono:wght@400;500&display=swap');
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+:root {
+  --accent: #e8ff47;
+}
+
+* { box-sizing: border-box; }
+
+body {
+  background: #080808;
+  color: #f0f0f0;
+  font-family: 'DM Sans', sans-serif;
+  -webkit-font-smoothing: antialiased;
+}
+
+::selection { background: #e8ff47; color: #080808; }
+
+/* Scrollbar */
+::-webkit-scrollbar { width: 4px; height: 4px; }
+::-webkit-scrollbar-track { background: #0f0f0f; }
+::-webkit-scrollbar-thumb { background: #3d3d3d; border-radius: 2px; }
+
+/* Skeleton shimmer */
+.skeleton {
+  background: linear-gradient(90deg, #181818 25%, #252525 50%, #181818 75%);
+  background-size: 200% 100%;
+  animation: shimmer 1.5s infinite;
+}
+
+/* Grade badge colours */
+.grade-ap { background: #e8ff47; color: #080808; }
+.grade-a  { background: #00d68f22; color: #00d68f; border: 1px solid #00d68f44; }
+.grade-b  { background: #60b4ff22; color: #60b4ff; border: 1px solid #60b4ff44; }
+.grade-c  { background: #ffaa0022; color: #ffaa00; border: 1px solid #ffaa0044; }
+.grade-d  { background: #ff6b6b22; color: #ff6b6b; border: 1px solid #ff6b6b44; }

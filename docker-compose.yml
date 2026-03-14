@@ -1,0 +1,73 @@
+version: "3.9"
+
+services:
+
+  # ── AI / ML Service — CLIP + FAISS ─────────────────────────────────────
+  ai:
+    build:
+      context: ./ai
+      dockerfile: Dockerfile
+    container_name: propvision_ai
+    ports:
+      - "8001:8001"
+    volumes:
+      - ./ai:/app
+      - clip_cache:/root/.cache
+    env_file: .env
+    environment:
+      - PYTHONUNBUFFERED=1
+      - TRANSFORMERS_CACHE=/root/.cache
+    networks:
+      - propnet
+    healthcheck:
+      test: ["CMD", "curl", "-f", "http://localhost:8001/health"]
+      interval: 30s
+      timeout: 10s
+      retries: 5
+
+  # ── Backend API — FastAPI ───────────────────────────────────────────────
+  backend:
+    build:
+      context: ./backend
+      dockerfile: Dockerfile
+    container_name: propvision_backend
+    ports:
+      - "8000:8000"
+    volumes:
+      - ./backend:/app
+      - ./ai/test_images:/app/uploads
+    env_file: .env
+    environment:
+      - AI_SERVICE_URL=http://ai:8001
+      - PYTHONUNBUFFERED=1
+    depends_on:
+      ai:
+        condition: service_healthy
+    networks:
+      - propnet
+
+  # ── Frontend — Next.js ──────────────────────────────────────────────────
+  frontend:
+    build:
+      context: ./frontend
+      dockerfile: Dockerfile
+    container_name: propvision_frontend
+    ports:
+      - "3000:3000"
+    volumes:
+      - ./frontend/src:/app/src
+      - ./frontend/public:/app/public
+    environment:
+      - NEXT_PUBLIC_BACKEND_URL=http://localhost:8000
+      - WATCHPACK_POLLING=true
+    depends_on:
+      - backend
+    networks:
+      - propnet
+
+volumes:
+  clip_cache:
+
+networks:
+  propnet:
+    driver: bridge
